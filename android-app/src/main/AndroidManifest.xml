@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.cyport.android"
+    package="com.pubg.newstate"
     android:versionCode="305"
     android:versionName="0.1.305-bringup">
 
@@ -15,8 +15,6 @@
     <uses-feature android:name="android.hardware.vulkan.level" android:version="1" android:required="false" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="false" />
 
-    <!-- appCategory="game": the system and the vendor's game mode treat the app as a game (performance profile,
-         game tools) without the user adding it by hand. -->
     <application
         android:label="CyPort-Android"
         android:icon="@mipmap/ic_launcher"
@@ -28,13 +26,12 @@
         android:requestLegacyExternalStorage="true"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
-        <!-- Android Game Mode: performance / battery modes for the system's game dashboard (GameActivity.reportGameState). -->
         <meta-data
             android:name="android.game_mode_config"
             android:resource="@xml/game_mode_config" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.cyport.android.MainActivity"
             android:exported="true"
             android:windowSoftInputMode="stateHidden">
             <intent-filter>
@@ -44,23 +41,21 @@
         </activity>
 
         <activity
-            android:name=".GameActivity"
+            android:name="com.cyport.android.GameActivity"
             android:exported="false"
             android:process=":game"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize" />
 
         <service
-            android:name=".GameKeepAliveService"
+            android:name="com.cyport.android.GameKeepAliveService"
             android:exported="false"
             android:process=":game"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- authorities = "<package>.logs" (LogFileProvider.authority): tools/build_apk.py rewrites it for the variant
-             built under another package name. -->
         <provider
-            android:name=".LogFileProvider"
-            android:authorities="com.cyport.android.logs"
+            android:name="com.cyport.android.LogFileProvider"
+            android:authorities="com.pubg.newstate.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>
