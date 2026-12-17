@@ -4,11 +4,12 @@ plugins {
 }
 
 android {
+    // Keep the namespace aligned with the existing Kotlin source package.
     namespace = "com.cyport.android"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.cyport.android"
+        applicationId = "com.pubg.newstate"
         minSdk = 31
         targetSdk = 35
         versionCode = 305
