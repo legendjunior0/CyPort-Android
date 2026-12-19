@@ -81,7 +81,6 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
     private var vehicleMode = false
     private var mode = MODE_MENU
     private var lastNudgeMs = 0L
-    private val keysDown = HashSet<Int>()
 
     private fun activeStick(): StickItem = if (vehicleMode) driveStick else walkStick
     private fun activeButtons(): List<HudButton> = if (vehicleMode) driveButtons else walkButtons
@@ -208,7 +207,7 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
 
     override fun drawControls(canvas: Canvas) {
         if (editing) {
-            drawStick(canvas, activeStick())
+            drawHudStick(canvas, activeStick())
             for (button in activeButtons()) drawButton(canvas, button)
             drawButton(canvas, profileButton)
             drawButton(canvas, gearButton)
@@ -216,7 +215,7 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
         }
 
         if (controlsEnabled && mode == MODE_GAME) {
-            drawStick(canvas, activeStick())
+            drawHudStick(canvas, activeStick())
             for (button in activeButtons()) drawButton(canvas, button)
             drawButton(canvas, profileButton)
             drawPromptBar(canvas)
@@ -252,7 +251,7 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
         canvas.drawText(glyph, button.cx, button.cy - (iconPaint.ascent() + iconPaint.descent()) / 2f, iconPaint)
     }
 
-    private fun drawStick(canvas: Canvas, stick: StickItem) {
+    private fun drawHudStick(canvas: Canvas, stick: StickItem) {
         fillPaint.color = 0x55080B10
         ringPaint.color = 0xBFE8ECF2.toInt()
         ringPaint.strokeWidth = maxOf(1.0f * unit, stick.hw * 0.045f)

@@ -52,6 +52,7 @@ class ControlLayout private constructor(private val entries: HashMap<String, Pla
     companion object {
         const val SCHEME_PAD = "pad"
         const val SCHEME_TOUCH = "touch"
+        const val SCHEME_GTA = "gta"
         const val MIN_SCALE = 0.4f
         const val MAX_SCALE = 2.5f
 
