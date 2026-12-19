@@ -40,8 +40,8 @@ class LiveSettings {
     var padAutoHideSec = 5
     var padOpacity = 80
     /**
-     * On-screen control scheme (0.1.257): SCHEME_PAD (the virtual gamepad) or SCHEME_TOUCH (touches as the game's mouse
-     * and keyboard, TouchControlsView). The settings above apply to both.
+     * On-screen control scheme: virtual Xbox pad, direct mouse/keyboard touches, or the GTA-inspired icon HUD.
+     * The settings above apply to all three.
      */
     var controlScheme = SCHEME_PAD
     /** Look sensitivity of the touch scheme's swipe, percent. */
@@ -149,7 +149,8 @@ class LiveSettings {
         val HUD_LABELS get() = listOf(tr("OFF", "ВЫКЛ"), "FPS", tr("FULL", "ПОЛНЫЙ"), tr("+ LOG", "+ ЛОГ"))
         const val SCHEME_PAD = 0
         const val SCHEME_TOUCH = 1
-        val SCHEME_LABELS get() = listOf(tr("GAMEPAD", "ГЕЙМПАД"), tr("TOUCH", "КАСАНИЯ"))
+        const val SCHEME_GTA = 2
+        val SCHEME_LABELS get() = listOf(tr("GAMEPAD", "ГЕЙМПАД"), tr("TOUCH", "КАСАНИЯ"), "GTA HUD")
         const val LOOK_SENS_MIN = 20
         const val LOOK_SENS_MAX = 300
         val AUTO_HIDE_SECONDS = listOf(0, 3, 5, 10)
@@ -298,7 +299,9 @@ class LiveSettings {
             s.padEnabled = bool(K_PAD_ENABLED, true)
             s.padAutoHideSec = int(K_PAD_AUTOHIDE, 5).let { if (it in AUTO_HIDE_SECONDS) it else 5 }
             s.padOpacity = int(K_PAD_OPACITY, 80).coerceIn(20, 100)
-            s.controlScheme = int(K_CONTROL_SCHEME, SCHEME_PAD).let { if (it == SCHEME_TOUCH) it else SCHEME_PAD }
+            s.controlScheme = int(K_CONTROL_SCHEME, SCHEME_PAD).let {
+                if (it in SCHEME_PAD..SCHEME_GTA) it else SCHEME_PAD
+            }
             s.lookSens = int(K_LOOK_SENS, 100).coerceIn(LOOK_SENS_MIN, LOOK_SENS_MAX)
             // Without a saved mode: the old HUD log switch of builds up to 0.1.97 if the launcher still has it,
             // otherwise the FPS line.

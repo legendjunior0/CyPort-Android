@@ -153,8 +153,9 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     private var lastBatteryKey = ""     // battery band / charging / power saver last written to the log
     private var lastGpuQueueNs = 0L
     private lateinit var gamepadView: VirtualGamepadView
-    // The other control scheme: touches as the game's mouse and keyboard (live.controlScheme picks one).
+    // Mouse/keyboard touch scheme and the independent GTA-inspired icon HUD.
     private lateinit var touchView: TouchControlsView
+    private lateinit var gtaView: GtaControlsView
     private lateinit var controlLayout: ControlLayout
     private lateinit var editorBar: ControlsEditorBar
     private lateinit var activityManager: ActivityManager
@@ -772,9 +773,21 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             touchView,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
         )
+        gtaView = GtaControlsView(this, controlLayout)
+        gtaView.lookSens = live.lookSens
+        gtaView.toGame = { x, y ->
+            val w = surfaceView.width.coerceAtLeast(1)
+            val h = surfaceView.height.coerceAtLeast(1)
+            android.graphics.PointF((x - surfaceView.x) / w, (y - surfaceView.y) / h)
+        }
+        root.addView(
+            gtaView,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
+        )
         applyPadSettings()
         gamepadView.onGearTap = { openSettings() }
         touchView.onGearTap = { openSettings() }
+        gtaView.onGearTap = { openSettings() }
         editorBar = ControlsEditorBar(this) { finishLayoutEditor() }
         root.addView(editorBar.root, editorBar.layoutParams())
 
@@ -876,27 +889,34 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private fun touchSchemeOn(): Boolean = live.controlScheme == LiveSettings.SCHEME_TOUCH
+    private fun gtaSchemeOn(): Boolean = live.controlScheme == LiveSettings.SCHEME_GTA
 
-    private fun activeControls(): EditableControlsView = if (touchSchemeOn()) touchView else gamepadView
+    private fun activeControls(): EditableControlsView = when (live.controlScheme) {
+        LiveSettings.SCHEME_TOUCH -> touchView
+        LiveSettings.SCHEME_GTA -> gtaView
+        else -> gamepadView
+    }
 
     private fun applyPadSettings() {
-        // One scheme on screen; the other one is released and hidden.
+        // Exactly one scheme is visible and receiving touches; every hidden scheme releases its held input.
         val touch = touchSchemeOn()
+        val gta = gtaSchemeOn()
         val shown = activeControls()
-        val hidden: EditableControlsView = if (touch) gamepadView else touchView
-        if (hidden.visibility == View.VISIBLE) hidden.reset()
-        hidden.visibility = View.GONE
-        shown.visibility = View.VISIBLE
+        val all = arrayOf<EditableControlsView>(gamepadView, touchView, gtaView)
+        for (view in all) {
+            if (view !== shown && view.visibility == View.VISIBLE) view.reset()
+            view.visibility = if (view === shown) View.VISIBLE else View.GONE
+        }
         touchView.active = touch
         touchView.lookSens = live.lookSens
-        // A real controller replaces the on-screen one; only the gear stays, and it always fades out then.
+        gtaView.active = gta
+        gtaView.lookSens = live.lookSens
+        // A real controller replaces the on-screen controls; the settings gear remains available.
         val enabled = live.padEnabled && !physicalConnected
-        gamepadView.controlsEnabled = enabled
-        touchView.controlsEnabled = enabled
-        val hideMs = live.padAutoHideSec * 1000L
-        for (v in arrayOf(gamepadView, touchView)) {
-            v.autoHideMs = if (physicalConnected && hideMs == 0L) 3000L else hideMs
-            v.baseAlpha = live.padOpacity / 100f
+        for (view in all) {
+            view.controlsEnabled = enabled
+            view.autoHideMs = if (physicalConnected && live.padAutoHideSec == 0) 3000L else live.padAutoHideSec * 1000L
+            view.baseAlpha = live.padOpacity / 100f
         }
     }
 
@@ -905,6 +925,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         // Whatever was held on the controls is released: the panel takes the touches from here on.
         gamepadView.reset()
         touchView.reset()
+        gtaView.reset()
         settingsPanel.show()
     }
 
@@ -915,7 +936,11 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         // Edit the full set even when a physical controller hid the buttons.
         v.controlsEnabled = true
         v.editing = true
-        editorBar.show(v, if (touchSchemeOn()) tr("TOUCH", "КАСАНИЯ") else tr("GAMEPAD", "ГЕЙМПАД"))
+        editorBar.show(v, when (live.controlScheme) {
+            LiveSettings.SCHEME_TOUCH -> tr("TOUCH", "КАСАНИЯ")
+            LiveSettings.SCHEME_GTA -> "GTA HUD"
+            else -> tr("GAMEPAD", "ГЕЙМПАД")
+        })
     }
 
     private fun finishLayoutEditor() {
@@ -923,6 +948,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         editorBar.hide()
         gamepadView.editing = false
         touchView.editing = false
+        gtaView.editing = false
         controlLayout.save(this)
         applyPadSettings()
     }
@@ -959,6 +985,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             if (now) {
                 gamepadView.reset()
                 touchView.reset()
+                gtaView.reset()
             } else {
                 physicalPad.reset()
             }
@@ -1107,6 +1134,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         // Fingers lifted while backgrounded never deliver ACTION_UP: release everything in the game.
         if (::gamepadView.isInitialized) gamepadView.reset()
         if (::touchView.isInitialized) touchView.reset()
+        if (::gtaView.isInitialized) gtaView.reset()
         // A layout being edited is kept even if the app is closed from the background.
         if (::editorBar.isInitialized && editorBar.isShown) controlLayout.save(this)
         if (launched) physicalPad.reset()

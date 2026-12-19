@@ -335,10 +335,15 @@ class GameSettingsPanel(
         parent.addView(ui.label(tr("Scheme", "Схема"), top = 4))
         val schemeHint = ui.body("", Cyber.MUTED, 11f)
         fun hint() {
-            schemeHint.text = if (live.controlScheme == LiveSettings.SCHEME_TOUCH)
-                tr("Touches act as mouse and keyboard: stick = WASD, swipe = look, in menus a tap clicks.",
-                    "Касания работают как мышь и клавиатура: стик = WASD, свайп = обзор, в меню касание = щелчок.")
-            else tr("A virtual Xbox controller.", "Виртуальный геймпад Xbox.")
+            schemeHint.text = when (live.controlScheme) {
+                LiveSettings.SCHEME_TOUCH ->
+                    tr("Touches act as mouse and keyboard: stick = WASD, swipe = look, in menus a tap clicks.",
+                        "Касания работают как мышь и клавиатура: стик = WASD, свайп = обзор, в меню касание = щелчок.")
+                LiveSettings.SCHEME_GTA ->
+                    tr("GTA-style icon controls. Tap the car button to switch between on-foot and vehicle layouts; swipe the open area to look.",
+                        "Управление значками в стиле GTA. Нажмите кнопку машины для переключения раскладки пешком / в машине; свайп по свободной области — обзор.")
+                else -> tr("A virtual Xbox controller.", "Виртуальный геймпад Xbox.")
+            }
         }
         hint()
         val (scheme, _) = ui.segmented(LiveSettings.SCHEME_LABELS, live.controlScheme) { i ->
