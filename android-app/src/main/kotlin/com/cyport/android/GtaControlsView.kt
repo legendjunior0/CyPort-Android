@@ -85,6 +85,7 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
 
     private fun activeStick(): StickItem = if (vehicleMode) driveStick else walkStick
     private fun activeButtons(): List<HudButton> = if (vehicleMode) driveButtons else walkButtons
+    private fun pauseButton(): HudButton = activeButtons().first { it.id.endsWith("_pause") }
     private fun activeItems(): List<Item> =
         listOf(activeStick()) + activeButtons() + listOf(profileButton, gearButton)
 
@@ -219,6 +220,8 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
             for (button in activeButtons()) drawButton(canvas, button)
             drawButton(canvas, profileButton)
             drawPromptBar(canvas)
+        } else if (controlsEnabled && mode == MODE_MENU) {
+            drawButton(canvas, pauseButton())
         }
         drawButton(canvas, gearButton)
 
@@ -319,7 +322,10 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
     }
 
     private fun buttonAt(x: Float, y: Float): HudButton? {
-        if (mode == MODE_MENU) return gearButton.takeIf { it.pointer < 0 && it.hit(x, y, unit) }
+        if (mode == MODE_MENU) {
+            val menuControls = listOf(pauseButton(), gearButton)
+            return menuControls.lastOrNull { it.pointer < 0 && it.hit(x, y, unit) }
+        }
         val all = activeButtons() + profileButton + gearButton
         return all.lastOrNull { it.pointer < 0 && it.hit(x, y, unit * 1.1f) }
     }
@@ -376,6 +382,14 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
             return
         }
         if (!controlsEnabled) return
+
+        if (mode == MODE_MENU) {
+            val pause = pauseButton()
+            if (controlsEnabled && pause.pointer < 0 && pause.hit(x, y, unit * 1.1f)) {
+                press(pause, id)
+                return
+            }
+        }
 
         if (mode == MODE_GAME) {
             val stick = activeStick()
