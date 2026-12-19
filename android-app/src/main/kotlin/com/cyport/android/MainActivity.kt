@@ -1175,14 +1175,14 @@ class MainActivity : Activity() {
             live.save(this)
         }
         ingame.addView(schemeSeg)
-        ingame.addView(ui.body(tr("GAMEPAD: a virtual Xbox controller. TOUCH: touches act as the game's mouse and keyboard " +
-            "(stick = WASD, a free swipe = look, buttons = keys; in menus a tap clicks, two fingers scroll). The buttons " +
-            "follow the game's default PC key bindings. Move and resize the buttons of either scheme in the game: gear → " +
-            "Edit layout.",
-            "ГЕЙМПАД — виртуальный контроллер Xbox. КАСАНИЯ — касания работают как мышь и клавиатура игры (стик = WASD, " +
-            "свободный свайп = обзор, кнопки = клавиши; в меню касание = щелчок, два пальца = прокрутка). Кнопки " +
-            "соответствуют стандартным клавишам ПК-версии. Положение и размер кнопок обеих схем меняются в игре: " +
-            "шестерёнка → «Изменить раскладку»."), Cyber.DIM, 11f))
+        ingame.addView(ui.body(tr("GAMEPAD: a virtual Xbox controller. TOUCH: direct mouse / keyboard controls. GTA HUD: " +
+            "minimal circular icon controls with separate on-foot and vehicle layouts; tap the car / W button to switch " +
+            "between them. Swipe an open area to look. Each layout can be moved and resized independently in game: " +
+            "gear → Edit layout.",
+            "ГЕЙМПАД — виртуальный контроллер Xbox. КАСАНИЯ — прямое управление мышью и клавиатурой. GTA HUD — " +
+            "минималистичные круглые кнопки-значки с отдельными раскладками пешком и в машине; нажмите кнопку машины / W, " +
+            "чтобы переключить их. Свайп по свободной области — обзор. Раскладки можно независимо перемещать и менять " +
+            "по размеру в игре: шестерёнка → «Изменить раскладку»."), Cyber.DIM, 11f))
         val (sens, sensBar) = ui.slider(tr("Look sensitivity (touch)", "Чувствительность обзора (касания)"),
             LiveSettings.LOOK_SENS_MIN, LiveSettings.LOOK_SENS_MAX, live.lookSens, { "$it %" },
             onChange = { live.lookSens = it },
@@ -1198,6 +1198,9 @@ class MainActivity : Activity() {
                 resetControlLayout(ControlLayout.SCHEME_TOUCH)
             },
         ))
+        ingame.addView(ui.ghost(tr("Reset GTA HUD layouts", "Сбросить раскладки GTA HUD"), Cyber.RED) {
+            resetControlLayout(ControlLayout.SCHEME_GTA)
+        })
         ingame.addView(ui.label(tr("Auto-hide when not touched", "Автоскрытие без касаний"), top = 4))
         val (hide, setHide) = ui.segmented(LiveSettings.AUTO_HIDE_LABELS,
             LiveSettings.AUTO_HIDE_SECONDS.indexOf(live.padAutoHideSec).coerceAtLeast(0)) { i ->
