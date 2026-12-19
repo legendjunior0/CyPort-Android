@@ -502,6 +502,10 @@ class GtaControlsView(ctx: Context, layout: ControlLayout) :
             CyPortJni.nativeMouseButton(button, false)
             buttonsDown.remove(button)
         }
+        if (cursorButton >= 0) {
+            CyPortJni.nativeMouseButton(cursorButton, false)
+            cursorButton = -1
+        }
         for (button in walkButtons + driveButtons + profileButton + gearButton) {
             button.pressed = false
             button.pointer = -1
